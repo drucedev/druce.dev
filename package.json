@@ -3,17 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && bun run scripts/size-check.ts",
-    "fonts": "bun run scripts/subset-fonts.ts",
-    "preview": "bun run build && bunx serve dist"
+    "dev": "bun --watch scripts/serve.ts",
+    "build": "bun scripts/build.ts && bun scripts/size-check.ts",
+    "preview": "bun run build && bun scripts/serve.ts --preview"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
-    "@types/subset-font": "2.3.0",
-    "astro": "7.4.12",
-    "subset-font": "2.9.0",
     "typescript": "7.0.2"
-  },
-  "dependencies": {}
+  }
 }

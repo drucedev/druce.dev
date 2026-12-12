@@ -1,6 +1,10 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  "include": ["src", "scripts"],
   "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "ESNext",
     "lib": ["ESNext", "DOM"],
     "module": "Preserve",
     "moduleDetection": "force",
