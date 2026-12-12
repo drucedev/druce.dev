@@ -1,10 +1,5 @@
 ---
-/**
- * druce.dev: a single-screen contact card. An engraved sun floats in the
- * top-right corner, linden leaves drift across the page (see leaves.ts), and
- * a small Fernsehturm stands in the bottom-right corner. All artwork is
- * generated here at build time, inlined, and kept inside the 14 KB budget.
- */
+
 import "../style.css";
 
 // Whole SVG units are precise enough at this size and keep the markup small.
@@ -31,29 +26,6 @@ for (let k = 0; k < RING_COUNT; k++) {
   ringPaths.set(width, (ringPaths.get(width) ?? "") + arc);
 }
 
-// Thin tapered spikes of uneven length, as one path to keep the markup small.
-const RAY_COUNT = 33;
-const rays = Array.from({ length: RAY_COUNT }, (_, i) => {
-  const angle = (i / RAY_COUNT) * Math.PI * 2 + (rand(i) - 0.5) * 0.08;
-  const inner = 114 + rand(i + 50) * 14;
-  const outer = inner + 18 + rand(i + 100) ** 1.5 * 70;
-  const half = 1.4 + rand(i + 150) * 1.2;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const [bx, by] = [cos * inner, sin * inner];
-  const [px, py] = [-sin * half, cos * half];
-  return `M${round(bx + px)} ${round(by + py)}L${round(cos * outer)} ${round(sin * outer)}L${round(bx - px)} ${round(by - py)}Z`;
-}).join("");
-
-// Fernsehturm antenna: a needle (tip at y 2, 1.2 half-width at y 70) on a
-// mast (2.2 half-width, y 70-110). Red bands follow the same taper but are
-// inset, so the grey antenna always shows on both sides; the needle is too
-// thin above y 50 to carry bands at this size.
-const BAND_INSET = 0.65;
-const fix = (n: number) => +n.toFixed(2);
-const halfWidth = (y: number) => fix((y < 70 ? (1.2 * (y - 2)) / 68 : 2.2) * BAND_INSET);
-const antennaBands = [50, 60, 72, 82, 92, 102]
-  .map((y) => `M${-halfWidth(y)} ${y}H${halfWidth(y)}L${halfWidth(y + 5)} ${y + 5}H${-halfWidth(y + 5)}Z`)
-  .join("");
 ---
 
 <!doctype html>
@@ -84,96 +56,70 @@ const antennaBands = [50, 60, 72, 82, 92, 102]
     />
   </head>
   <body>
-    <div class="beams" aria-hidden="true"></div>
-    <div class="sun" aria-hidden="true">
-      <div class="halo"></div>
+    <svg class="stars" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path d={Array.from({ length: 110 }, (_, i) => {
+        const x = round(rand(i + 251) * 1000);
+        const y = round(rand(i + 361) * 1000);
+        return y < 330 || x < 120 || x > 880 ? `M${x} ${y}h1` : "";
+      }).join("")} />
+    </svg>
+    <div class="orb moon" aria-hidden="true">
       <svg viewBox="-200 -200 400 400">
         <defs>
+          <radialGradient id="moon-fill" cx="70%" cy="28%" r="80%">
+            <stop stop-color="#fffbe1" />
+            <stop offset=".65" stop-color="#c5d5dc" />
+            <stop offset="1" stop-color="#64798e" />
+          </radialGradient>
           <radialGradient id="sun-fill" cx="67%" cy="31%" r="80%">
             <stop offset="0" stop-color="#fbf1c7" />
             <stop offset="0.4" stop-color="#fabd2f" />
             <stop offset="1" stop-color="#d65d0e" />
           </radialGradient>
-          <clipPath id="sun-clip"><circle r={RADIUS} /></clipPath>
+          <clipPath id="disc"><circle r={RADIUS} /></clipPath>
+          <g id="rings" clip-path="url(#disc)">
+            {[...ringPaths].map(([width, d]) => <path d={d} stroke-width={width} />)}
+          </g>
         </defs>
-        <path class="rays" d={rays} />
-        <circle r={RADIUS} fill="url(#sun-fill)" />
-        <g class="engraving" clip-path="url(#sun-clip)">
-          {[...ringPaths].map(([width, d]) => <path d={d} stroke-width={width} />)}
+        <g>
+          <circle r={RADIUS} fill="url(#moon-fill)" />
+          <g fill="#455b70" opacity=".23">
+            <circle cx="-38" cy="-32" r="29" />
+            <circle cx="-12" cy="-52" r="18" />
+            <circle cx="45" cy="-25" r="20" />
+            <circle cx="67" cy="-5" r="10" />
+            <circle cx="-45" cy="24" r="18" />
+            <circle cx="-17" cy="51" r="10" />
+          </g>
         </g>
+        <use class="engraving" href="#rings" />
       </svg>
     </div>
-
-    {/*
-      Fernsehturm, flat-illustration style: two-tone shaft (lit on the sun's
-      side, engraved hatching in the shade) flaring into the folded pavilion
-      roof at its foot; two-step collar; sphere with ribbed dome and lit window
-      band; ringed platform; red-white antenna. The cross of light on the
-      sphere is its famous sun reflection.
-    */}
-    <svg class="tower" viewBox="-24 -4 48 372" aria-hidden="true">
-      <defs>
-        <radialGradient id="tower-lit" cx="72%" cy="28%" r="80%">
-          <stop offset="0" stop-color="#fabd2f" stop-opacity="0.5" />
-          <stop offset="1" stop-color="#fabd2f" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <path class="tower-shaft tower-outline" d="M-4.5 179Q-7 330-14 368H14Q7 330 4.5 179Z" />
-      <path class="tower-lit" d="M1 179Q1.6 330 3.5 368H14Q7 330 4.5 179Z" />
-      <path class="tower-lines" d="M-3.4 179Q-5.3 330-10.5 368M-2.3 179Q-3.5 330-7 368M-1.1 179Q-1.8 330-3.5 368" />
-      <path class="tower-highlight" d="M3.5 179Q5.3 330 10.5 368" />
-      <path
-        class="tower-body tower-outline"
-        d="M-24 368V362L-18 357L-12 362L-6 357L0 362L6 357L12 362L18 357L24 362V368Z"
-      />
-      <path
-        class="tower-body tower-outline"
-        d="M-6 171H6V175H-6ZM-5 175H5V179H-5ZM-5 110H5V113H3.5V122H5.5V125H4V134H-4V125H-5.5V122H-3.5V113H-5Z"
-      />
-      <path class="tower-antenna" d="M0 2L1.2 70H2.2V110H-2.2V70H-1.2Z" />
-      <path class="tower-bands" d={antennaBands} />
-      <circle class="tower-sphere tower-outline" cy="152" r="20" />
-      <circle cy="152" r="20" fill="url(#tower-lit)" />
-      <path class="tower-band" d="M-19.9 150H19.9L19.1 158H-19.1Z" />
-      <path class="tower-windows" d="M-18.5 154H18.5" />
-      <path
-        class="tower-lines"
-        d="M0 132V150M0 132A7 20 0 0 0-7 150M0 132A7 20 0 0 1 7 150M0 132A14 20 0 0 0-14 150M0 132A14 20 0 0 1 14 150M-16 164H16"
-      />
-      <path class="tower-glint" d="M9 136v10M4 141h10" />
-      <circle class="beacon" cy="1" r="1.6" />
-    </svg>
-
+    <div class="orb sun" aria-hidden="true">
+      <svg viewBox="-200 -200 400 400">
+        <circle r={RADIUS} fill="url(#sun-fill)" />
+        <use class="engraving" href="#rings" />
+      </svg>
+    </div>
+    <canvas id="sky" aria-hidden="true"></canvas>
     <main>
       <h1>Andrei<br />Kukharau</h1>
-      {/*
-        East Berlin Ampelmännchen, one per role: the walking "go" man for
-        SoftEng, the standing "stop" man for SecEng (security is the one who
-        says stop). Outlines from the public-domain
-        Openclipart "Ampelmaennchen", flattened to integer polylines.
-      */}
-      <p class="subtitle">
-        <svg class="ampel go" viewBox="0 0 90 100" aria-hidden="true"><path d="M71 100 74 87 51 68 24 96 6 79 7 78 18 80 33 60 32 57 26 59 11 50 0 38 3 33 6 32 14 39 28 44 37 34 38 31 30 26 30 18 28 15 32 13 34 8 28 4 28 2 37 4 41 0 43 0 62 9 62 15 72 20 60 21 54 31 64 55 90 84 79 96z" /></svg>
-        SoftEng<span class="sr">, </span>
-        <svg class="ampel stop" viewBox="0 0 92 100" aria-hidden="true"><path d="M43 100 35 98 38 95 33 57 31 50 24 46 10 44 8 42 2 43 0 38 3 34 8 35 13 33 26 31 39 26 39 25 31 13 25 10 33 8 42 1 47 0 53 2 62 8 69 10 64 13 60 20 54 24 55 26 67 31 85 34 90 34 92 39 90 43 84 42 82 44 69 45 64 48 56 95 59 98z" /></svg>
-        SecEng
-      </p>
-      <div class="socials">
-        <a href="mailto:contact@druce.dev">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12ZM16 12V13.5C16 14.8807 17.1193 16 18.5 16V16C19.8807 16 21 14.8807 21 13.5V12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21H16"/></svg>
-          <span class="address">contact@druce.dev</span>
+      <p>SoftEng <span aria-hidden="true">✳</span> SecEng</p>
+      <a class="email" href="mailto:contact@druce.dev">contact@druce.dev <span aria-hidden="true">↗</span></a>
+      <nav aria-label="Social profiles">
+        <a href="https://github.com/drucedev" aria-label="GitHub (opens in a new tab)" title="GitHub" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.81-.26.81-.57v-2.2c-3.31.72-4-1.4-4-1.4-.54-1.38-1.33-1.74-1.33-1.74-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.8 1.29 3.48.99.11-.77.42-1.29.76-1.59-2.64-.3-5.42-1.32-5.42-5.89 0-1.3.47-2.37 1.23-3.2-.12-.3-.53-1.52.12-3.16 0 0 1-.32 3.28 1.22a11.4 11.4 0 0 1 5.98 0c2.28-1.54 3.28-1.22 3.28-1.22.65 1.64.24 2.86.12 3.16.76.83 1.23 1.9 1.23 3.2 0 4.58-2.78 5.58-5.43 5.88.43.37.81 1.1.81 2.21v3.23c0 .32.22.68.82.57A11.8 11.8 0 0 0 12 .5Z" /></svg>
         </a>
-        <a href="https://github.com/drucedev" target="_blank" rel="noopener">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3"/><path d="M11 15h5"/></svg>
-          <span>GitHub</span><span class="sr"> (opens in a new tab)</span>
+        <a href="https://linkedin.com/in/drucedev" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 1H21Q23 1 23 3V21Q23 23 21 23H3Q1 23 1 21V3Q1 1 3 1ZM4 9H7.3V20H4ZM5.65 4a1.9 1.9 0 1 0 .01 0ZM10 9H13.2V10.5C14.6 8 20 7.7 20 13.4V20H16.7V14.1C16.7 11 13.3 11 13.3 14.1V20H10Z" /></svg>
         </a>
-        <a href="https://linkedin.com/in/drucedev" target="_blank" rel="noopener">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-          <span>LinkedIn</span><span class="sr"> (opens in a new tab)</span>
+        <a href="https://x.com/drucedev" aria-label="X (opens in a new tab)" title="X" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M2 2H8.5L13.5 8.8L19.4 2H21.6L14.5 10.2L23 22H16.5L11 14.4L4.4 22H2.1L10 13ZM5.2 3.6L17.3 20.4H19.8L7.7 3.6Z" /></svg>
         </a>
-      </div>
+      </nav>
     </main>
     <script>
+      import "../sky";
       import "../leaves";
     </script>
   </body>

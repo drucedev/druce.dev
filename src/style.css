@@ -1,451 +1,108 @@
-*,
-*::before,
-*::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; margin: 0; }
 
-/* Fonts, subset to the glyphs on the page (scripts/subset-fonts.ts) and
-   inlined at build time: no third-party request, no fallback flash. */
-@font-face {
-    font-family: "Playfair Display";
-    font-style: italic;
-    font-weight: 400;
-    font-display: block;
-    src: url("./fonts/playfair-display-italic.woff2") format("woff2");
-}
-
-@font-face {
-    font-family: "JetBrains Mono";
-    font-weight: 400;
-    font-display: block;
-    src: url("./fonts/jetbrains-mono.woff2") format("woff2");
-}
-
-/* Gruvbox palette */
-:root {
-    --bg: #1d2021;
-    --fg: #ebdbb2;
-    --fg-bright: #fbf1c7;
-    --accent: #8ec07c;
-    --yellow: #fabd2f;
-
-    /* Sun centre, shared by the sun, its beams and the warm background wash. */
-    --sun-x: 86%;
-    --sun-y: 14%;
-    /* Rule for a page that cannot scroll: text follows the reader's font
-       size (rem); space, hit areas and artwork use px and viewport units, so
-       a large default font size grows only the words. */
-    --sun-size: clamp(240px, 52vmin, 480px);
-    --pad: clamp(16px, min(7vw, 9dvh), 96px);
-    /* Spacing rhythm under the name: half a gap ties the roles to the name
-       as its caption, more than a gap sets the links apart as their own group. */
-    --gap: clamp(8px, min(3vw, 3dvh), 28px);
-    --tower-right: clamp(20px, 9vw, 128px);
-    --tower-height: clamp(144px, min(36dvh, 50vw), 320px);
-
-    /* One size for everything under the name (roles and link labels): never
-       below 12px, and it grows a little on wide screens beside the name.
-       The roles and the links differ by colour and tracking, not size.
-       The outer min() lets a large default font size grow it only as far as
-       the screen allows: the roles line and the link row must still fit. */
-    --meta-size: min(clamp(0.75rem, 0.6rem + 0.35vw, 0.875rem), max(12px, min(4.2vw, 5dvh)));
-}
-
-::selection {
-    background: rgb(142 192 124 / 0.3);
-    color: var(--fg-bright);
-}
-
-/* No scroll on any platform */
-html,
 body {
-    height: 100%;
+    --moon-x: 82%;
+    --moon-y: 20%;
+    --sun-x: 44%;
+    --sun-y: -40%;
+    --light: 0;
+    --horizon: #547a86;
+    --target: clamp(24px, 10dvh, 44px);
+    position: relative;
+    height: 100dvh;
     overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 7vw 20dvh;
+    font: clamp(.75rem, min(3.55vw, .5rem + 1dvh), 1rem) Arial, sans-serif;
+    color: #ebdbb2;
+    background: radial-gradient(ellipse at var(--moon-x) var(--moon-y), #364759, #202832 35%, #15191e 80%);
 }
 
-body {
+/* Keep the moving light in the open sky, clear of the name and tower. */
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: var(--light);
     background:
-        radial-gradient(circle at var(--sun-x) var(--sun-y), rgb(250 189 47 / 0.12), transparent 45%),
-        linear-gradient(to top, #141617, var(--bg) 60%);
-    color: var(--fg);
-    font-family: "JetBrains Mono", monospace;
+        radial-gradient(ellipse at bottom left, #10171d 12%, transparent 76%),
+        radial-gradient(circle at var(--sun-x) var(--sun-y), #ffca6999, transparent 38%),
+        linear-gradient(165deg, #274957, #65989d 45%, var(--horizon) 84%);
 }
 
-/* Back to front: sun, beams and tower (-1) < leaves canvas (0) < content (1). */
-.sun,
-.beams,
-.tower,
-.leaves {
-    position: fixed;
-    z-index: -1;
+canvas, .orb, .stars {
+    position: absolute;
     pointer-events: none;
 }
 
-.leaves {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
+.stars { stroke: #ffde93; stroke-width: 1.5; stroke-linecap: round; opacity: calc(.6 - .6 * var(--light)); }
+canvas, .stars { inset: 0; width: 100%; height: 100%; }
+.leaves { z-index: 1; }
+.orb {
+    translate: -50% -50%;
+    width: min(46dvh, 31vw);
 }
-
+.orb svg { display: block; }
 .sun {
     left: var(--sun-x);
     top: var(--sun-y);
-    width: var(--sun-size);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    animation: float 11s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px #ffae2659);
 }
-
-.sun svg {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    filter: blur(0.6px);
+.moon {
+    left: var(--moon-x);
+    top: var(--moon-y);
+    filter: drop-shadow(0 0 18px #daeaff40);
 }
+.engraving { fill: none; stroke: #1d2021; opacity: .21; }
+.sun .engraving { opacity: .55; }
 
-.halo {
-    position: absolute;
-    inset: -35%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(250 189 47 / 0.4), rgb(254 128 25 / 0.12) 35%, transparent 65%);
-    filter: blur(24px);
-    animation: pulse 6s ease-in-out infinite;
-}
-
-.engraving path {
-    fill: none;
-    stroke: var(--bg);
-    stroke-opacity: 0.55;
-}
-
-.rays {
-    fill: var(--yellow);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: spin 160s linear infinite;
-}
-
-.beams {
-    inset: 0;
-    background: repeating-conic-gradient(
-        from 0deg at var(--sun-x) var(--sun-y),
-        rgb(250 189 47 / 0.06) 0deg 4deg,
-        transparent 4deg 11deg
-    );
-    mask-image: radial-gradient(circle at var(--sun-x) var(--sun-y), black, transparent 75%);
-    filter: blur(14px);
-    transform-origin: var(--sun-x) var(--sun-y);
-    animation: sway 16s ease-in-out infinite alternate;
-}
-
-.tower {
-    right: var(--tower-right);
-    bottom: 0;
-    height: var(--tower-height);
-    overflow: visible;
-}
-
-.tower-body {
-    fill: #282828;
-}
-
-.tower-shaft {
-    fill: #32302f;
-}
-
-.tower-lit {
-    fill: #504945;
-}
-
-.tower-sphere {
-    fill: #3c3836;
-}
-
-.tower-band {
-    fill: var(--bg);
-}
-
-.tower-windows {
-    stroke: var(--yellow);
-    stroke-width: 4;
-    stroke-dasharray: 1.2 1.6;
-    opacity: 0.6;
-}
-
-.tower-antenna {
-    fill: #a89984;
-}
-
-.tower-bands {
-    fill: #cc241d;
-}
-
-.tower-outline,
-.tower-lines,
-.tower-highlight {
-    stroke: var(--fg);
-    stroke-opacity: 0.45;
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-}
-
-.tower-lines,
-.tower-highlight {
-    fill: none;
-    stroke-opacity: 0.3;
-}
-
-.tower-highlight {
-    stroke: var(--yellow);
-    stroke-opacity: 0.35;
-}
-
-.tower-glint {
-    stroke: var(--fg-bright);
-    stroke-width: 1.2;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 2px var(--yellow));
-    animation: glint 6s ease-in-out infinite;
-}
-
-.beacon {
-    fill: #fb4934;
-    filter: drop-shadow(0 0 3px #fb4934);
-    /* A slow breath, not a blink: the corner light must not pull the eye. */
-    animation: beacon 5s ease-in-out infinite;
-}
-
-/* Content. Sizes are capped by viewport height too: with scrolling disabled,
-   anything taller than a short (landscape) screen would be unreachable. */
-main {
-    position: relative;
-    z-index: 1;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: var(--gap);
-    padding: var(--pad);
-}
-
-/* Tall portrait phones: a corner sun would leave a third of the screen empty
-   between it and the name. It grows with the width and hangs lower, about
-   140px above where the name block starts (~460px up from the bottom,
-   less its own rays), so sun, beams and name read as one picture.
-   Phones only (same query as the stacked links below): the 460px holds only
-   for the phone layout, and large portrait screens keep the corner sun. */
-@media (max-width: 560px) and (orientation: portrait) {
-    :root {
-        --sun-x: 80%;
-        --sun-y: max(14%, 100dvh - 460px - 39vw);
-        --sun-size: clamp(240px, 72vw, 480px);
-    }
-}
-
-.subtitle {
-    display: flex;
-    align-items: center;
-    /* Each figure sits close to its own role, so they read as two signals,
-       go for SoftEng and stop for SecEng, rather than a stop sign between them. */
-    gap: 0.5em;
-    margin-top: calc(var(--gap) / -2);
-    font-size: var(--meta-size);
-    /* The roles keep their CamelCase: uppercase would turn SoftEng into
-       SOFTENG and hide where the words break. A touch of tracking for light
-       text on dark, far less than the uppercase link labels need. */
-    letter-spacing: 0.04em;
-    color: var(--accent);
-}
-
-/* About the height of a line of text: a signal beside the word, not a sign
-   over it. */
-.ampel {
-    width: 1.26em;
-    height: 1.4em;
-    fill: currentColor;
-}
-
-/* The Fernsehturm's red, not the brighter beacon red: the joke is told
-   quietly. The extra margin separates the two pairs. */
-.stop {
-    margin-left: 1em;
-    color: #cc241d;
-}
-
+main { position: relative; z-index: 2; }
 h1 {
-    font-family: "Playfair Display", serif;
-    font-style: italic;
-    font-weight: 400;
-    /* 16.5vw fills a portrait phone while "Kukharau" still ends ~25px short
-       of the Fernsehturm; elsewhere the height cap or 144px wins. All in px
-       and viewport units: at 144px the name needs no help from a large
-       default font size, and it must never push past a screen that does not
-       scroll. */
-    font-size: min(clamp(40px, min(16.5vw, 17dvh), 144px), 16.5vw);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
-    /* Optical alignment: the italic K's foot reaches 0.033em left of its box
-       and the A's 0.087em. Nudged in so the K, just above the roles, sits
-       on their left edge; the A's diagonal keeps a slight overhang, as a
-       slanted letter should. */
-    margin-left: 0.04em;
+    font: normal min(11.5vw, 13.6dvh, 146px)/.93 Georgia, "Times New Roman", serif;
+    letter-spacing: -.055em;
+    margin-left: -.035em;
 }
-
-.socials {
-    display: flex;
-    flex-wrap: wrap;
-    /* The row gap equals the hit-area padding below, so stacked targets meet. */
-    gap: 24px clamp(20px, 4vw, 40px);
-    margin-top: clamp(4px, min(2vw, 2dvh), 24px);
-    /* Wrap before the Fernsehturm (0.13 = its viewBox width / height). */
-    max-width: calc(100vw - var(--pad) - var(--tower-right) - 0.13 * var(--tower-height) - 16px);
-}
-
-/* Portrait phones: the row would run into the tower, so the links stack into
-   a short list in the thumb zone. Short landscape screens (a desktop zoomed
-   to 400%) keep the wrapping row: a stack would not fit their height. In px:
-   a rem query follows the reader's default font size, not the screen. */
-@media (max-width: 560px) and (orientation: portrait) {
-    /* Stacked links sit 28px apart, so the roles need clearly more. */
-    .socials {
-        flex-direction: column;
-        margin-top: 36px;
-    }
-}
-
-.socials a {
-    display: flex;
-    align-items: center;
-    gap: 0.8em;
-    font-size: var(--meta-size);
-    /* At least 44px tall hit area without moving anything: padding grows the
-       target, the matching negative margin keeps the layout box at text
-       height. */
-    min-height: 44px;
-    padding-block: 12px;
-    margin-block: -12px;
-    color: var(--fg);
-    text-decoration: none;
-    /* Transparent until focused: forced-colors mode paints it visible. */
-    outline: 1px solid transparent;
-    transition: color 0.3s ease;
-}
-
-/* Hover and keyboard focus share one cue: colour plus an underline under the
-   label (an outline would box the whole 44px hit area). */
-.socials span {
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 0.5em;
-    transition: text-decoration-color 0.3s ease;
-}
-
-.socials a:hover,
-.socials a:focus-visible {
-    color: var(--accent);
-}
-
-.socials a:hover span,
-.socials a:focus-visible span {
-    text-decoration-color: currentColor;
-}
-
-/* The keyboard has no pointer to show where it is: a heavier line. */
-.socials a:focus-visible span {
-    text-decoration-thickness: 2px;
-}
-
-.socials svg {
-    flex: none;
-    width: 1.6em;
-    height: 1.6em;
-}
-
-/* An address is read and typed, so it keeps its own case. At very large
-   font sizes it may break rather than run off a screen that cannot scroll. */
-.socials .address {
-    min-width: 0;
+p { margin: 2.5dvh 0 1.6dvh; color: #a6cf8e; letter-spacing: .05em; }
+p span { margin: 0 .4em; }
+a { color: inherit; text-decoration: none; }
+.email {
+    display: inline-block;
+    min-height: 24px;
     overflow-wrap: anywhere;
-    text-transform: none;
+    padding: .52em 0;
+    font-size: 1.13em;
+    color: #fbf1c7;
 }
-
-/* Read aloud and copied, never seen. */
-.sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: pre;
+.email:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
+nav { display: flex; margin-left: calc(.56em - var(--target) / 2); }
+nav a {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    opacity: .65;
+    transition: opacity .2s;
 }
+nav a:is(:hover, :focus-visible) { opacity: 1; color: #fbf1c7; }
+nav svg { width: 1.12em; fill: currentColor; }
 
-main > * {
-    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-main > :nth-child(2) {
-    animation-delay: 0.15s;
-}
-
-main > :nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
+@media (orientation: portrait) {
+    body::before {
+        background-image:
+            linear-gradient(180deg, transparent 22%, #10171ddb 57%, #10171d80),
+            radial-gradient(circle at var(--sun-x) var(--sun-y), #ffca6999, transparent 38%),
+            linear-gradient(165deg, #274957, #65989d 45%, var(--horizon) 84%);
     }
+    .orb { width: min(30vw, 29dvh); }
+    h1 { font-size: min(16.2vw, 10.2dvh); }
 }
-
-/* Drift only, no rotation: the engraved highlight must stay facing the light
-   source that lights the tower and casts the beams. */
-@keyframes float {
-    50% {
-        transform: translate(-10px, 13px);
-    }
+/* Reclaim the decorative margins before reducing text at high zoom. */
+@media (max-height: 240px) {
+    body { font-size: .75rem; padding-bottom: 15dvh; }
+    p { margin: 1dvh 0; }
+    .email { padding: .3em 0; }
 }
-
-@keyframes pulse {
-    50% {
-        transform: scale(1.08);
-        opacity: 0.75;
-    }
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(1turn);
-    }
-}
-
-@keyframes sway {
-    to {
-        transform: rotate(4deg);
-    }
-}
-
-@keyframes glint {
-    50% {
-        opacity: 0.35;
-    }
-}
-
-@keyframes beacon {
-    50% {
-        opacity: 0.25;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-    }
+    nav a { transition: none; }
 }

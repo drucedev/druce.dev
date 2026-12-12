@@ -1,3 +1,5 @@
+import { sizeCanvas } from "./canvas";
+
 /**
  * Canvas 2D falling linden leaves.
  *
@@ -100,11 +102,13 @@ function spawn(initial: boolean): Leaf {
 
 function resize() {
   const [oldW, oldH] = [W, H];
-  dpr = Math.min(devicePixelRatio, 2);
-  W = innerWidth;
-  H = innerHeight;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
+  dpr = sizeCanvas(canvas);
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  if (!W || !H || !oldW || !oldH) {
+    for (let i = 0; i < leaves.length; i++) leaves[i] = spawn(true);
+    return;
+  }
   for (const leaf of leaves) {
     leaf.x *= W / oldW;
     leaf.y *= H / oldH;
@@ -167,10 +171,10 @@ function play() {
 resize();
 for (let i = 0; i < LEAF_COUNT; i++) leaves.push(spawn(true));
 
-addEventListener("resize", () => {
+new ResizeObserver(() => {
   resize();
   render(clock, 0); // resizing clears the canvas; redraw without waiting a frame
-});
+}).observe(canvas);
 document.addEventListener("visibilitychange", play);
 reduceMotion.addEventListener("change", play);
 play();
