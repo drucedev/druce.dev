@@ -1,12 +1,11 @@
 {
-  description = "druce.dev dev shell (bun + astro)";
+  description = "druce.dev dev shell (Bun)";
 
-  # Pinned: nixpkgs 26.11 dropped x86_64-darwin support (Intel Mac here)
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs = { self, nixpkgs }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
