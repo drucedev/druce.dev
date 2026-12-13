@@ -6,7 +6,7 @@ body {
     --sun-x: 44%;
     --sun-y: -40%;
     --light: 0;
-    --horizon: #547a86;
+    --horizon: #abb7bd;
     --target: clamp(24px, 10dvh, 44px);
     position: relative;
     height: 100dvh;
@@ -15,8 +15,9 @@ body {
     align-items: flex-end;
     padding: 0 7vw 20dvh;
     font: clamp(.75rem, min(3.55vw, .5rem + 1dvh), 1rem) Arial, sans-serif;
-    color: #ebdbb2;
-    background: radial-gradient(ellipse at var(--moon-x) var(--moon-y), #364759, #202832 35%, #15191e 80%);
+    color: #f3f2ec;
+    background: radial-gradient(circle at var(--moon-x) var(--moon-y), #52668080, transparent 40%),
+        linear-gradient(175deg, #0d1726, #192938 65%, #344451);
 }
 
 /* Keep the moving light in the open sky, clear of the name and tower. */
@@ -26,9 +27,9 @@ body::before {
     inset: 0;
     opacity: var(--light);
     background:
-        radial-gradient(ellipse at bottom left, #10171d 12%, transparent 76%),
-        radial-gradient(circle at var(--sun-x) var(--sun-y), #ffca6999, transparent 38%),
-        linear-gradient(165deg, #274957, #65989d 45%, var(--horizon) 84%);
+        radial-gradient(ellipse at bottom left, #111e28 13%, #1a2a38bd 38%, transparent 79%),
+        radial-gradient(circle at var(--sun-x) var(--sun-y), #fff2d990, transparent 32%),
+        linear-gradient(174deg, #344f66, #788f9f 46%, var(--horizon) 86%);
 }
 
 canvas, .orb, .stars {
@@ -36,7 +37,7 @@ canvas, .orb, .stars {
     pointer-events: none;
 }
 
-.stars { stroke: #ffde93; stroke-width: 1.5; stroke-linecap: round; opacity: calc(.6 - .6 * var(--light)); }
+.stars { stroke: #e0e9ef; stroke-width: 1; stroke-linecap: round; opacity: calc(.6 - .6 * var(--light)); }
 canvas, .stars { inset: 0; width: 100%; height: 100%; }
 .leaves { z-index: 1; }
 .orb {
@@ -47,15 +48,15 @@ canvas, .stars { inset: 0; width: 100%; height: 100%; }
 .sun {
     left: var(--sun-x);
     top: var(--sun-y);
-    filter: drop-shadow(0 0 18px #ffae2659);
+    filter: drop-shadow(0 0 32px #fff0c585);
 }
 .moon {
     left: var(--moon-x);
     top: var(--moon-y);
-    filter: drop-shadow(0 0 18px #daeaff40);
+    filter: drop-shadow(0 0 26px #e1efff33);
 }
-.engraving { fill: none; stroke: #1d2021; opacity: .21; }
-.sun .engraving { opacity: .55; }
+.engraving { fill: none; stroke: #35485b; opacity: .13; }
+.sun .engraving { stroke: #a76e42; opacity: .16; }
 
 main { position: relative; z-index: 2; }
 h1 {
@@ -63,7 +64,7 @@ h1 {
     letter-spacing: -.055em;
     margin-left: -.035em;
 }
-p { margin: 2.5dvh 0 1.6dvh; color: #a6cf8e; letter-spacing: .05em; }
+p { margin: 2.5dvh 0 1.6dvh; color: #c1cfbd; letter-spacing: .05em; }
 p span { margin: 0 .4em; }
 a { color: inherit; text-decoration: none; }
 .email {
@@ -72,7 +73,7 @@ a { color: inherit; text-decoration: none; }
     overflow-wrap: anywhere;
     padding: .52em 0;
     font-size: 1.13em;
-    color: #fbf1c7;
+    color: #fffef8;
 }
 .email:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
 nav { display: flex; margin-left: calc(.56em - var(--target) / 2); }
@@ -81,18 +82,18 @@ nav a {
     place-items: center;
     width: var(--target);
     height: var(--target);
-    opacity: .65;
+    opacity: .8;
     transition: opacity .2s;
 }
-nav a:is(:hover, :focus-visible) { opacity: 1; color: #fbf1c7; }
+nav a:is(:hover, :focus-visible) { opacity: 1; color: #fffef8; }
 nav svg { width: 1.12em; fill: currentColor; }
 
 @media (orientation: portrait) {
     body::before {
         background-image:
-            linear-gradient(180deg, transparent 22%, #10171ddb 57%, #10171d80),
-            radial-gradient(circle at var(--sun-x) var(--sun-y), #ffca6999, transparent 38%),
-            linear-gradient(165deg, #274957, #65989d 45%, var(--horizon) 84%);
+            linear-gradient(180deg, transparent 16%, #111e28df 53%, #111e2880),
+            radial-gradient(circle at var(--sun-x) var(--sun-y), #fff2d990, transparent 32%),
+            linear-gradient(174deg, #344f66, #788f9f 46%, var(--horizon) 86%);
     }
     .orb { width: min(30vw, 29dvh); }
     h1 { font-size: min(16.2vw, 10.2dvh); }

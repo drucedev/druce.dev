@@ -19,7 +19,14 @@ const ctx: CanvasRenderingContext2D = context;
 
 // Read live: the setting can change while the page is open.
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const LEAF_COLORS = ["#8ec07c", "#689d6a", "#b8bb26", "#8ec07c", "#689d6a", "#d79921"];
+const LEAF_COLORS = ["#879061", "#697954", "#a49b64", "#798560"].map(color => {
+  const fold = ctx.createLinearGradient(-0.4, -0.5, 0.4, -0.5);
+  fold.addColorStop(0, "#adb08a");
+  fold.addColorStop(0.48, color);
+  fold.addColorStop(0.52, "#404d39");
+  fold.addColorStop(1, color);
+  return fold;
+});
 const LEAF_COUNT = 7;
 
 // Heart-curve units: tip at TIP, petiole end at y = 16; LEN maps the leaf to length 1.
@@ -76,7 +83,7 @@ interface Leaf {
   size: number;
   spin: number;
   phase: number;
-  color: string;
+  color: CanvasGradient;
 }
 
 let W = 0;
@@ -96,7 +103,7 @@ function spawn(initial: boolean): Leaf {
     size,
     spin: Math.random() * Math.PI * 2,
     phase: Math.random() * Math.PI * 2,
-    color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)] ?? "#8ec07c",
+    color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)]!,
   };
 }
 
@@ -134,11 +141,11 @@ function render(time: number, dt: number) {
     const cos = Math.cos(angle) * leaf.size * dpr;
     const sin = Math.sin(angle) * leaf.size * dpr;
     ctx.setTransform(cos * twist, sin * twist, -sin, cos, leaf.x * dpr, leaf.y * dpr);
-    ctx.globalAlpha = (0.25 + leaf.depth * 0.45) * (twist < 0 ? 0.75 : 1);
+    ctx.globalAlpha = (0.22 + leaf.depth * 0.42) * (twist < 0 ? 0.75 : 1);
     ctx.fillStyle = leaf.color;
     ctx.fill(LEAF);
-    ctx.lineWidth = 0.02;
-    ctx.strokeStyle = "rgb(29 32 33 / 0.35)";
+    ctx.lineWidth = 0.012;
+    ctx.strokeStyle = "rgb(222 216 166 / 0.4)";
     ctx.stroke(VEINS);
   }
   ctx.globalAlpha = 1;
