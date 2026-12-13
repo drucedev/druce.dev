@@ -65,7 +65,15 @@ h1 {
     margin-left: -.035em;
 }
 p { margin: 2.5dvh 0 1.6dvh; color: #c1cfbd; letter-spacing: .05em; }
-p span { margin: 0 .4em; }
+.mark {
+    width: .8em;
+    height: .8em;
+    vertical-align: -.04em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+p .mark { margin: 0 .4em; }
 a { color: inherit; text-decoration: none; }
 .email {
     display: inline-block;
