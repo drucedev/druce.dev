@@ -1,2 +1,0 @@
-import "./sky";
-import "./leaves";

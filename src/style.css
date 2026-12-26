@@ -1,4 +1,5 @@
 * { box-sizing: border-box; margin: 0; }
+html { overflow: hidden; }
 
 body {
     --moon-x: 82%;
@@ -6,105 +7,127 @@ body {
     --sun-x: 44%;
     --sun-y: -40%;
     --light: 0;
-    --horizon: #abb7bd;
+    --horizon: #dee0d6;
     --target: clamp(24px, 10dvh, 44px);
+    --veil: #101c29;
     position: relative;
     height: 100dvh;
-    overflow: hidden;
+    overflow: clip;
     display: flex;
     align-items: flex-end;
     padding: 0 7vw 20dvh;
-    font: clamp(.75rem, min(3.55vw, .5rem + 1dvh), 1rem) Arial, sans-serif;
+    font: clamp(.75rem, min(4vw, .57rem + 1.1dvh), 1.13rem) Arial, sans-serif;
     color: #f3f2ec;
     background: radial-gradient(circle at var(--moon-x) var(--moon-y), #52668080, transparent 40%),
         linear-gradient(175deg, #0d1726, #192938 65%, #344451);
 }
+body.day { --veil: #e6e8e2; color: #13212d; }
 
-/* Keep the moving light in the open sky, clear of the name and tower. */
+/* The daytime sky fades in over the night one. */
 body::before {
     content: "";
     position: absolute;
     inset: 0;
     opacity: var(--light);
     background:
-        radial-gradient(ellipse at bottom left, #111e28 13%, #1a2a38bd 38%, transparent 79%),
-        radial-gradient(circle at var(--sun-x) var(--sun-y), #fff2d990, transparent 32%),
-        linear-gradient(174deg, #344f66, #788f9f 46%, var(--horizon) 86%);
+        radial-gradient(circle at var(--sun-x) var(--sun-y), #fffaf0, #fff3d6b0 12%, #fff1d640 28%, transparent 52%),
+        linear-gradient(176deg, #6f9dbd, #a5c2d0 46%, var(--horizon) 88%);
+}
+/* Twilight is too bright for light text and too dark for dark text without a veil. */
+body::after {
+    content: "";
+    position: absolute;
+    inset: 0 10% -25% -40%;
+    opacity: calc(2.4 * var(--light) * (1 - var(--light)));
+    background: radial-gradient(closest-side, var(--veil) 20%, transparent);
 }
 
-canvas, .orb, .stars {
+canvas, .orb, .stars, .film {
     position: absolute;
     pointer-events: none;
 }
-
-.stars { stroke: #e0e9ef; stroke-width: 1; stroke-linecap: round; opacity: calc(.6 - .6 * var(--light)); }
 canvas, .stars { inset: 0; width: 100%; height: 100%; }
-.leaves { z-index: 1; }
+
+.stars { stroke: #e0e9ef; stroke-width: 1.7; stroke-linecap: round; opacity: calc(.6 - .6 * var(--light)); }
 .orb {
     translate: -50% -50%;
-    width: min(46dvh, 31vw);
+    width: min(29dvh, 21vw);
 }
 .orb svg { display: block; }
 .sun {
     left: var(--sun-x);
     top: var(--sun-y);
-    filter: drop-shadow(0 0 32px #fff0c585);
+    filter: drop-shadow(0 0 16px #fffbea) drop-shadow(0 0 70px #ffeec2);
 }
+.sun svg { filter: blur(3px); }
 .moon {
     left: var(--moon-x);
     top: var(--moon-y);
-    filter: drop-shadow(0 0 26px #e1efff33);
+    filter: drop-shadow(0 0 16px #dfe9f44d) drop-shadow(0 0 60px #b9cde633);
 }
-.engraving { fill: none; stroke: #35485b; opacity: .13; }
-.sun .engraving { stroke: #a76e42; opacity: .16; }
+.clouds { --drift: -15%; width: 118%; opacity: .95; animation: drift 240s linear infinite alternate; }
+.city { filter: blur(.35px); }
 
-main { position: relative; z-index: 2; }
-h1 {
-    font: normal min(11.5vw, 13.6dvh, 146px)/.93 Georgia, "Times New Roman", serif;
-    letter-spacing: -.055em;
-    margin-left: -.035em;
+.branch {
+    width: 66vw;
+    height: 62dvh;
+    transform-origin: 0 0;
+    animation: sway 11s ease-in-out infinite alternate;
 }
-p { margin: 2.5dvh 0 1.6dvh; color: #c1cfbd; letter-spacing: .05em; }
-.mark {
-    width: .8em;
-    height: .8em;
-    vertical-align: -.04em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
+.back { filter: blur(2.6px); opacity: .85; animation-duration: 8s; }
+.front { filter: blur(.5px); }
+.leaves { z-index: 1; filter: blur(.4px); }
+
+/* Film grain over the whole scene; only the text sits above it. */
+.film {
+    inset: -120px;
+    z-index: 2;
+    mix-blend-mode: overlay;
+    opacity: .42;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.25 1.5 0 0 0 -.25 1.5 0 0 0 -.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain .9s steps(1) infinite;
 }
-p .mark { margin: 0 .4em; }
-a { color: inherit; text-decoration: none; }
+
+@keyframes drift { to { translate: var(--drift) 0; } }
+@keyframes sway { from { rotate: -.7deg; } to { rotate: .9deg; } }
+@keyframes grain {
+    17% { translate: -61px 37px; }
+    33% { translate: 43px -83px; }
+    50% { translate: 97px 59px; }
+    67% { translate: -89px -47px; }
+    83% { translate: 23px 101px; }
+}
+
+main { position: relative; z-index: 3; }
+h1 { font-size: min(11.5vw, 13.6dvh, 146px); }
+h1 svg { display: block; width: 4.21em; margin-left: -.035em; overflow: visible; fill: currentColor; }
+p { margin: 2.5dvh 0 1.6dvh; }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 .email {
     display: inline-block;
     min-height: 24px;
-    overflow-wrap: anywhere;
     padding: .52em 0;
-    font-size: 1.13em;
-    color: #fffef8;
 }
-.email:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
-nav { display: flex; margin-left: calc(.56em - var(--target) / 2); }
+nav { display: flex; margin-left: -.7em; }
 nav a {
     display: grid;
     place-items: center;
-    width: var(--target);
+    min-width: 24px;
     height: var(--target);
-    opacity: .8;
-    transition: opacity .2s;
+    padding: 0 .7em;
 }
-nav a:is(:hover, :focus-visible) { opacity: 1; color: #fffef8; }
-nav svg { width: 1.12em; fill: currentColor; }
+nav a:not(:hover, :focus-visible) { text-decoration: none; }
 
 @media (orientation: portrait) {
-    body::before {
-        background-image:
-            linear-gradient(180deg, transparent 16%, #111e28df 53%, #111e2880),
-            radial-gradient(circle at var(--sun-x) var(--sun-y), #fff2d990, transparent 32%),
-            linear-gradient(174deg, #344f66, #788f9f 46%, var(--horizon) 86%);
-    }
-    .orb { width: min(30vw, 29dvh); }
+    body::after { inset: 15% -80% -15%; }
+    .orb { width: min(26vw, 24dvh); }
+    .clouds { --drift: -40%; width: 230%; }
+    .branch { width: 100vw; height: 50dvh; }
     h1 { font-size: min(16.2vw, 10.2dvh); }
+}
+/* Grain does not scale with the screen, so it looks coarser on small ones. */
+@media (max-width: 900px) {
+    .film { opacity: .32; }
 }
 /* Reclaim the decorative margins before reducing text at high zoom. */
 @media (max-height: 240px) {
@@ -112,6 +135,12 @@ nav svg { width: 1.12em; fill: currentColor; }
     p { margin: 1dvh 0; }
     .email { padding: .3em 0; }
 }
+@media (max-height: 120px) {
+    body { padding-bottom: 0; }
+}
+@media (max-width: 200px) {
+    body { font-size: .55rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-    nav a { transition: none; }
+    .clouds, .branch, .film { animation: none; }
 }

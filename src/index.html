@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://druce.dev/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Andrei Kukharau in italic serif type under an engraved sun, with a TV tower in the corner." />
+    <meta property="og:image:alt" content="Andrei Kukharau beneath an autumn linden branch, its leaves blowing over Berlin and the TV tower." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
@@ -31,66 +31,48 @@
     <div class="orb moon" aria-hidden="true">
       <svg viewBox="-200 -200 400 400">
         <defs>
-          <radialGradient id="moon-fill" cx="70%" cy="28%" r="80%">
-            <stop stop-color="#f4f4ed" />
-            <stop offset=".65" stop-color="#ced7df" />
-            <stop offset="1" stop-color="#8e9eaf" />
-          </radialGradient>
-          <radialGradient id="sun-fill" cx="67%" cy="31%" r="80%">
-            <stop offset="0" stop-color="#fffdf3" />
-            <stop offset="0.4" stop-color="#fff3d8" />
-            <stop offset="1" stop-color="#e6bd8b" />
-          </radialGradient>
-          <filter id="soften" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="6" />
-          </filter>
+          <radialGradient id="moon-fill"><stop stop-color="#f3f1e8" /><stop offset=".8" stop-color="#dcdcd6" /><stop offset="1" stop-color="#b3b8bb" /></radialGradient>
+          <radialGradient id="sun-fill"><stop stop-color="#fffefa" /><stop offset=".8" stop-color="#fffaea" /><stop offset="1" stop-color="#ffefcb" /></radialGradient>
+          <filter id="rough" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="5" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="rock"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="5" seed="11" /><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .33 0 0 0 0 .37 1.7 0 0 0 -.72" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+          <filter id="edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5" /></filter>
           <clipPath id="disc"><circle r="100" /></clipPath>
-          <g id="rings" clip-path="url(#disc)">
-            <!-- rings -->
-          </g>
+          <mask id="lit" maskUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220"><circle r="100" fill="#fff" fill-opacity=".05" /><path id="phase" fill="#fff" filter="url(#edge)" /></mask>
         </defs>
-        <g>
+        <g transform="rotate(18)"><g mask="url(#lit)"><g clip-path="url(#disc)">
           <circle r="100" fill="url(#moon-fill)" />
-          <g fill="#455b70" opacity=".16" filter="url(#soften)">
-            <circle cx="-38" cy="-32" r="29" />
-            <circle cx="-12" cy="-52" r="18" />
-            <circle cx="45" cy="-25" r="20" />
-            <circle cx="67" cy="-5" r="10" />
-            <circle cx="-45" cy="24" r="18" />
-            <circle cx="-17" cy="51" r="10" />
+          <g fill="#6d7680" opacity=".62" filter="url(#rough)">
+            <circle cx="-27" cy="-48" r="27" /><circle cx="20" cy="-42" r="17" /><circle cx="38" cy="-13" r="20" />
+            <ellipse cx="74" cy="-27" rx="8" ry="11" /><ellipse cx="64" cy="12" rx="12" ry="17" /><circle cx="42" cy="23" r="9" />
+            <ellipse cx="-62" cy="-8" rx="21" ry="42" /><circle cx="-52" cy="42" r="10" /><ellipse cx="-19" cy="34" rx="21" ry="14" /><ellipse cx="-30" cy="2" rx="22" ry="12" />
           </g>
-        </g>
-        <use class="engraving" href="#rings" />
+          <circle r="100" filter="url(#rock)" opacity=".5" />
+          <circle cx="-11" cy="68" r="5" fill="#fffdf4" filter="url(#edge)" /><circle cx="-34" cy="-14" r="5" fill="#fffdf4" opacity=".8" filter="url(#edge)" />
+        </g></g></g>
       </svg>
     </div>
     <div class="orb sun" aria-hidden="true">
       <svg viewBox="-200 -200 400 400">
         <circle r="100" fill="url(#sun-fill)" />
-        <use class="engraving" href="#rings" />
       </svg>
     </div>
-    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas class="clouds" aria-hidden="true"></canvas>
+    <canvas class="city" aria-hidden="true"></canvas>
+    <canvas class="branch back" aria-hidden="true"></canvas>
+    <canvas class="branch front" aria-hidden="true"></canvas>
+    <canvas class="leaves" aria-hidden="true"></canvas>
+    <div class="film" aria-hidden="true"></div>
     <main>
-      <h1>Andrei<br />Kukharau</h1>
-      <p>
-        SoftEng
-        <svg class="mark" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14M3 3l10 10M3 13L13 3" /></svg>
-        SecEng
-      </p>
-      <a class="email" href="mailto:contact@druce.dev">
-        contact@druce.dev
-        <svg class="mark" aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14L14 2M4 2h10v10" /></svg>
-      </a>
+      <h1>
+        <!-- Outlines of the name set in Newsreader Display (SIL Open Font License). -->
+        <svg role="img" aria-label="Andrei Kukharau" viewBox="0 -700 4210 1860"><path d="M172-278v-30h354v30zM668-36l78 22v14h-277v-14l91-21l-250-566h12l-222 563l95 24v14h-205v-14l77-26l274-685h19zM883-430v402l72 14v14h-235v-14l71-14v-400q-8-5-22-14q-15-10-49-31v-9l161-46h2zM1043-14l72-14v-322q0-34-11-56q-12-22-36-34q-24-11-62-11q-39 0-75 11q-36 10-60 22l-6-10q39-30 68-48q28-18 51-28q23-10 43-14q20-4 42-4q74 0 106 39q32 39 32 125v330l72 14v14h-236zM1677-386q0-48-36-80q-36-32-88-32q-50 0-84 26q-34 26-52 77q-18 51-18 124q0 71 17 119q17 47 53 70q34 24 88 24q42 0 78-15q36-15 70-50l8 10q-32 35-59 59q-27 24-51 38q-24 14-46 20q-22 6-42 6q-66 0-114-30q-48-30-74-85q-26-54-26-126q0-69 20-123q20-54 56-92q36-37 86-56q50-20 110-20q30 0 60 4q30 4 59 14q29 8 53 22l-68 14v-190q-6-2-20-8q-14-7-30-14q-16-8-31-14v-10l179-38h2l-8 78v614q5 2 15 6q10 4 22 8q12 5 23 10q12 4 20 8v10l-169 21h-3v-70zM2171-521q22 0 35 13q13 12 13 34q0 26-16 43q-17 16-41 16q-12 0-23-3q-11-2-23-5q-13-3-28-3q-15 0-28 5q-13 5-26 15q-12 8-26 21v-22q38-39 64-63q26-22 43-34q17-10 31-14q12-3 25-3zM2014-430v402l82 14v14h-245v-14l71-14v-400q-6-4-16-10q-9-6-23-15q-13-9-32-20v-9l161-46h2zM2453-522q53 0 91 22q40 22 62 64q24 42 28 104h-331v-29h276l-39 20q-5-54-18-89q-12-34-33-51q-21-17-51-17q-40 0-70 24q-28 24-44 68q-16 45-16 108q0 84 22 136q22 52 64 76q41 24 100 24q28 0 54-7q27-7 50-23q24-14 40-37l8 5q-31 50-62 79q-32 29-66 42q-34 13-74 13q-66 0-118-29q-52-29-82-87q-30-57-30-141q0-75 28-137q28-62 82-100q54-38 129-38zM2774-601q-32 0-50-21q-18-22-18-48q0-27 18-46q18-20 50-20q32 0 49 20q17 19 17 46q0 26-17 48q-17 21-49 21zM2828-528v98v402l72 14v14h-236v-14l72-14v-400q-6-4-16-10q-12-8-26-16q-14-10-30-19v-9l162-46zM698 896l73 20v14h-301v-14l90-20l-320-330h-48v-30h48l337-286l-95-20v-15h227v15l-87 19l-352 297l46-40zM226 250v644l90 22v14h-282v-14l90-22v-644l-90-20v-15h282v15zM883 772q0 34 12 56q11 23 35 34q24 12 62 12q40 0 75-12q35-12 59-27l8 11q-40 29-68 48q-29 18-52 28q-22 10-42 14q-20 4-43 4q-73 0-105-40q-33-39-33-124v-318l-89-16v-19l186-9l-5 44zM1102 943v-95v-390l-89-16v-19l186-9l-5 44v422q4 2 14 6q10 4 22 8q12 5 24 10q12 4 20 8v10l-170 21zM1484 633l21-21l270 290l57 14v14h-240v-14l69-13l-225-241h-21v-23h26l236-189l-74-16v-16h192v16l-73 17zM1433 902l71 14v14h-235v-14l72-14v-630q-7-2-19-8q-11-5-27-12q-16-8-36-16v-10l172-38h2v82zM2132 916l72-14v-322q0-34-12-56q-12-22-36-34q-24-11-62-11q-40 0-75 11q-36 10-59 22l-7-10q39-30 68-48q29-18 51-28q22-10 42-14q20-4 43-4q73 0 106 39q33 39 33 125v330l71 14v14h-235zM2043 930h-235v-14l72-14v-630q-7-2-19-8q-11-5-27-12q-16-8-36-16v-10l172-38h2v312v402l71 14zM2702 597l6 21q-70 22-114 42q-44 20-67 40q-23 20-31 42q-9 22-9 48q0 44 25 65q25 22 61 22q29 0 51-11q21-12 33-33q13-22 13-53v-230q0-52-26-78q-25-26-76-26q-25 0-50 3q-24 4-38 11l26-20q-2 18-5 38q-3 20-8 36q-5 16-11 24q-6 8-20 12q-13 5-27 5q-18 0-29-7q-10-8-10-23q0-21 20-42q20-21 51-37q32-18 69-28q36-10 70-10q56 0 90 16q34 17 50 47q16 29 16 69v297q0 17 5 27q5 10 15 14q9 4 21 4q17 0 34-5q17-5 35-18v13q-38 44-66 56q-28 12-58 12q-30 0-47-13q-17-13-24-39q-7-24-9-60h2q-9 32-28 58q-19 25-46 40q-27 14-60 14q-62 0-103-33q-41-33-41-96q0-33 11-58q11-25 43-49q32-22 94-48q62-26 162-59zM3173 409q22 0 35 13q13 12 13 34q0 26-16 43q-17 16-41 16q-12 0-23-3q-11-2-23-5q-13-3-28-3q-15 0-28 5q-13 5-26 15q-12 8-26 21v-22q38-39 64-63q26-22 43-34q17-10 31-14q12-3 25-3zM3016 500v402l82 14v14h-245v-14l71-14v-400q-6-4-16-10q-9-6-23-15q-13-9-32-20v-9l161-46h2zM3536 597l6 21q-70 22-114 42q-44 20-67 40q-23 20-31 42q-9 22-9 48q0 44 25 65q25 22 61 22q29 0 51-11q21-12 33-33q13-22 13-53v-230q0-52-26-78q-25-26-76-26q-25 0-50 3q-24 4-38 11l26-20q-2 18-5 38q-3 20-8 36q-5 16-11 24q-6 8-20 12q-13 5-27 5q-18 0-29-7q-10-8-10-23q0-21 20-42q20-21 51-37q32-18 69-28q36-10 70-10q56 0 90 16q34 17 50 47q16 29 16 69v297q0 17 5 27q5 10 15 14q9 4 21 4q17 0 34-5q17-5 35-18v13q-38 44-66 56q-28 12-58 12q-30 0-47-13q-17-13-24-39q-7-24-9-60h2q-9 32-28 58q-19 25-46 40q-27 14-60 14q-62 0-103-33q-41-33-41-96q0-33 11-58q11-25 43-49q32-22 94-48q62-26 162-59zM3841 772q0 34 12 56q11 23 35 34q24 12 62 12q40 0 75-12q35-12 59-27l8 11q-40 29-68 48q-29 18-52 28q-22 10-42 14q-20 4-43 4q-73 0-105-40q-33-39-33-124v-318l-89-16v-19l186-9l-5 44zM4060 943v-95v-390l-89-16v-19l186-9l-5 44v422q4 2 14 6q10 4 22 8q12 5 24 10q12 4 20 8v10l-170 21z" /></svg>
+      </h1>
+      <p>Software and security engineer</p>
+      <a class="email" href="mailto:contact@druce.dev">contact@druce.dev</a>
       <nav aria-label="Social profiles">
-        <a href="https://github.com/drucedev" aria-label="GitHub (opens in a new tab)" title="GitHub" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.81-.26.81-.57v-2.2c-3.31.72-4-1.4-4-1.4-.54-1.38-1.33-1.74-1.33-1.74-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.8 1.29 3.48.99.11-.77.42-1.29.76-1.59-2.64-.3-5.42-1.32-5.42-5.89 0-1.3.47-2.37 1.23-3.2-.12-.3-.53-1.52.12-3.16 0 0 1-.32 3.28 1.22a11.4 11.4 0 0 1 5.98 0c2.28-1.54 3.28-1.22 3.28-1.22.65 1.64.24 2.86.12 3.16.76.83 1.23 1.9 1.23 3.2 0 4.58-2.78 5.58-5.43 5.88.43.37.81 1.1.81 2.21v3.23c0 .32.22.68.82.57A11.8 11.8 0 0 0 12 .5Z" /></svg>
-        </a>
-        <a href="https://linkedin.com/in/drucedev" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 1H21Q23 1 23 3V21Q23 23 21 23H3Q1 23 1 21V3Q1 1 3 1ZM4 9H7.3V20H4ZM5.65 4a1.9 1.9 0 1 0 .01 0ZM10 9H13.2V10.5C14.6 8 20 7.7 20 13.4V20H16.7V14.1C16.7 11 13.3 11 13.3 14.1V20H10Z" /></svg>
-        </a>
-        <a href="https://x.com/drucedev" aria-label="X (opens in a new tab)" title="X" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M2 2H8.5L13.5 8.8L19.4 2H21.6L14.5 10.2L23 22H16.5L11 14.4L4.4 22H2.1L10 13ZM5.2 3.6L17.3 20.4H19.8L7.7 3.6Z" /></svg>
-        </a>
+        <a href="https://github.com/drucedev" aria-label="GitHub (opens in a new tab)" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/drucedev" aria-label="LinkedIn (opens in a new tab)" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/drucedev" aria-label="X (opens in a new tab)" target="_blank" rel="noopener">X</a>
       </nav>
     </main>
     <script type="module">/* scripts */</script>
